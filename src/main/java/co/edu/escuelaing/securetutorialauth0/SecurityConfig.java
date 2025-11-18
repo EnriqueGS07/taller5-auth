@@ -25,11 +25,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/**")
+            )
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/", "/images/**").permitAll()
+                .requestMatchers("/", "/images/**", "/login/**", "/oauth2/**").permitAll()
+                .requestMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
             )
             .oauth2Login(withDefaults())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.IF_REQUIRED)
+            )
 
             // configure logout with Auth0
             .logout(logout -> logout
